@@ -1,0 +1,35 @@
+# Local cache inputs and generated bundle outputs
+/raw/
+/decrypted/
+/unity3d2/
+/experiment/
+/temp/
+/.conversion_manifest.json
+/.local_input_path
+/fail.txt
+*.unity3d
+*.assets
+*.resS
+*.bin
+*.exe
+*.dll
+*.pdb
+*.tmp
+
+# Python-generated files
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.coverage*
+*.log
+.env
+
+# Local editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+/hex_reader/

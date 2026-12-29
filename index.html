@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AssetBundle Cache Converter</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">UNITY ASSETBUNDLE</p>
+        <h1>Cache Converter</h1>
+      </div>
+      <button id="refreshButton" class="button secondary" type="button">Refresh status</button>
+    </header>
+
+    <section class="panel folders">
+      <div class="section-heading">
+        <div>
+          <p class="step">01 / FOLDERS</p>
+          <h2>Input and output</h2>
+        </div>
+      </div>
+      <div class="folder-grid">
+        <div>
+          <label for="inputFolder">Input folder</label>
+          <div class="folder-picker">
+            <input id="inputFolder" type="text" spellcheck="false" placeholder="Choose a folder to process" readonly>
+            <button id="browseInputButton" class="button secondary" type="button">Browse</button>
+          </div>
+        </div>
+        <div>
+          <label for="outputFolder">Decrypted output parent folder</label>
+          <div class="folder-picker">
+            <input id="outputFolder" type="text" spellcheck="false" readonly>
+            <button id="browseOutputButton" class="button secondary" type="button">Browse</button>
+          </div>
+        </div>
+        <div>
+          <label for="bundleVersion">Bundle version / decryption profile</label>
+          <select id="bundleVersion">
+            <option value="2018">Unity 2018.4 (format 6)</option>
+            <option value="2022" selected>Unity 2022.3 (format 8 / XOR)</option>
+          </select>
+        </div>
+      </div>
+      <p id="folderStatus" class="hint" aria-live="polite"></p>
+      <p class="hint">The last selected input folder is remembered locally. Input is staged into <code>raw\</code>. Intermediates are written to <code>unity3d2\normal\</code> and <code>unity3d2\bms\</code>; decrypted files go to the selected output folder's <code>bms\</code> child. The version selector does not convert bundles between Unity versions.</p>
+      <label class="check">
+        <input id="clearOutputs" type="checkbox">
+        Clear previous intermediate and decrypted outputs before the run
+      </label>
+      <p class="hint">Unchanged files with recorded, existing outputs are skipped. Changed or incomplete files are retried. Checking this clears prior outputs and forces them to be rebuilt.</p>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <p class="step">02 / HEADER</p>
+        <h2>Strip wrappers</h2>
+        <p>Checks for the 32-byte wrapper and routes 2018 normal bundles separately from protected bundles.</p>
+        <button id="stripButton" class="button" type="button">Run header strip</button>
+      </article>
+      <article class="panel">
+        <p class="step">03 / DECRYPT</p>
+        <h2>Decrypt bundles</h2>
+        <p>Uses the selected profile's built-in Python header transform for Unity 2018.4 or Unity 2022.3.</p>
+        <button id="decryptButton" class="button" type="button">Run decryption</button>
+      </article>
+      <article class="panel accent">
+        <p class="step">04 / COMPLETE</p>
+        <h2>Run workflow</h2>
+        <p>Stages the input, strips wrappers, decrypts with the selected profile, and verifies the output header.</p>
+        <button id="runAllButton" class="button" type="button">Run all steps</button>
+      </article>
+    </section>
+
+    <section class="stats">
+      <div><span id="rawCount">—</span><small>Staged</small></div>
+      <div><span id="normalCount">—</span><small>Normal</small></div>
+      <div><span id="bmsCount">—</span><small>BMS</small></div>
+      <div><span id="outputCount">—</span><small>Decrypted</small></div>
+      <div><span id="failedCount">—</span><small>Skipped</small></div>
+    </section>
+
+    <details class="panel verification">
+      <summary>
+        <span class="step">VERIFICATION</span>
+        <span class="verification-title">Output sample</span>
+      </summary>
+      <pre id="headerOutput">No output checked yet.</pre>
+    </details>
+
+    <section class="panel log-panel">
+      <div class="log-heading">
+        <h2>Run log</h2>
+        <div class="log-actions">
+          <span id="jobState" class="state idle">Idle</span>
+          <button id="downloadLogButton" class="button secondary" type="button">Download .log</button>
+        </div>
+      </div>
+      <progress id="progressBar" class="progress-bar" value="0" max="1" aria-label="Conversion progress"></progress>
+      <p id="progressStatus" class="progress-status" aria-live="polite">Ready.</p>
+      <pre id="logOutput">Ready.</pre>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
